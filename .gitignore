@@ -1,0 +1,13 @@
+# Project specific
+demo/
+
+# OS Files
+.DS_Store
+Thumbs.db
+*.swp
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace

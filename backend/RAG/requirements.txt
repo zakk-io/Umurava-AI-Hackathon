@@ -1,0 +1,32 @@
+# CV Screening RAG — Python dependencies
+# Install: pip install -r requirements.txt --break-system-packages
+
+# Core LangChain stack (mirrors reference main.py)
+langchain>=0.2.0
+langchain-core>=0.2.0
+langchain-community>=0.2.0
+langchain-text-splitters>=0.2.0
+langchain-huggingface>=0.0.3
+langchain-experimental>=0.0.62
+langchain-chroma>=0.1.0
+langchain-anthropic>=0.1.0
+
+# Embeddings
+sentence-transformers>=2.7.0
+
+# Vector store
+chromadb>=0.5.0
+
+# MongoDB
+pymongo>=4.7.0
+
+# LLM (HR chat layer)
+anthropic>=0.28.0
+
+# API server
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+
+# Utilities
+python-dotenv>=1.0.0

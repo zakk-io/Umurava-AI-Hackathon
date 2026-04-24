@@ -1,0 +1,248 @@
+@BASE_URL = http://localhost:7000
+@TOKEN = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZDQyNTFmZjNhYmQ0YjdkYTQxN2IzOCIsImlhdCI6MTc3NTU3MTU5OCwiZXhwIjoxNzc2MTc2Mzk4fQ.38bkIEgCYXTmwTf5swDxnswmJxkYWiyGsdlakwTKF8g
+@JOB_ID = 69d42c9af3abd4b7da417e20
+@DOC_ID = REPLACE_WITH_DOC_ID
+@SHORTLIST_ID = REPLACE_WITH_SHORTLIST_ID
+@ANALYSIS_ID = REPLACE_WITH_ANALYSIS_ID
+
+# ══════════════════════════════════════════════════════════
+#  HEALTH
+# ══════════════════════════════════════════════════════════
+
+### Health Check
+GET {{BASE_URL}}/
+
+# ══════════════════════════════════════════════════════════
+#  AUTH
+# ══════════════════════════════════════════════════════════
+
+### Register
+POST {{BASE_URL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Recruiter Demo",
+  "email": "recruiter@example.com",
+  "password": "Password123!"
+}
+
+### Login
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "murahotts@gmail.com",
+  "password": "24019.io"
+}
+
+### Get Profile (with document history)
+GET {{BASE_URL}}/api/auth/profile?page=1&limit=5
+Authorization: Bearer {{TOKEN}}
+
+### Update Profile
+PUT {{BASE_URL}}/api/auth/profile
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "name": "Recruiter Updated",
+  "preferredAI": "gemini",
+  "aiKeys": {
+    "gemini": "YOUR_GEMINI_KEY"
+  }
+}
+
+# ══════════════════════════════════════════════════════════
+#  JOBS
+# ══════════════════════════════════════════════════════════
+
+### Create Job
+POST {{BASE_URL}}/api/jobs
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "title": "Senior Backend Engineer",
+  "company": "Umurava",
+  "location": "Kigali, Rwanda",
+  "seniority": "Senior",
+  "employmentType": "Full-time",
+  "description": "Build scalable Node.js services with MongoDB and API reliability best practices.",
+  "requiredSkills": ["Node.js", "MongoDB", "REST APIs"],
+  "preferredSkills": ["TypeScript", "Docker"],
+  "minYearsExperience": 4,
+  "topNDefault": 10,
+  "status": "active"
+}
+
+### List Jobs
+GET {{BASE_URL}}/api/jobs?page=1&limit=10
+Authorization: Bearer {{TOKEN}}
+
+### List Jobs – Filter by Status
+GET {{BASE_URL}}/api/jobs?page=1&limit=10&status=active
+Authorization: Bearer {{TOKEN}}
+
+### Get Job By ID
+GET {{BASE_URL}}/api/jobs/{{JOB_ID}}
+Authorization: Bearer {{TOKEN}}
+
+### Update Job
+PUT {{BASE_URL}}/api/jobs/{{JOB_ID}}
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "description": "Updated JD: strong Node.js backend architecture, MongoDB, and screening workflows.",
+  "requiredSkills": ["Node.js", "MongoDB", "API Design", "System Design"],
+  "topNDefault": 12
+}
+
+### Delete Job (cascades → documents, analyses, shortlists)
+DELETE {{BASE_URL}}/api/jobs/{{JOB_ID}}
+Authorization: Bearer {{TOKEN}}
+
+# ══════════════════════════════════════════════════════════
+#  DOCUMENTS / CVs
+# ══════════════════════════════════════════════════════════
+
+### Upload Single CV for a Job
+POST {{BASE_URL}}/api/docs/upload
+Authorization: Bearer {{TOKEN}}
+Content-Type: multipart/form-data; boundary=boundary-doc-upload
+
+--boundary-doc-upload
+Content-Disposition: form-data; name="file"; filename="cv.pdf"
+Content-Type: application/pdf
+
+< ./CVs/cv.pdf
+--boundary-doc-upload
+Content-Disposition: form-data; name="jobId"
+
+{{JOB_ID}}
+--boundary-doc-upload
+Content-Disposition: form-data; name="jobDescription"
+
+Senior Backend Engineer role focused on Node.js and MongoDB.
+--boundary-doc-upload--
+
+### Bulk Upload CVs for a Job
+POST {{BASE_URL}}/api/docs/upload/bulk
+Authorization: Bearer {{TOKEN}}
+Content-Type: multipart/form-data; boundary=boundary-bulk-upload
+
+--boundary-bulk-upload
+Content-Disposition: form-data; name="files"; filename="cv1.pdf"
+Content-Type: application/pdf
+
+< ./CVs/Rashed Mohammed Eltahir_cv.pdf
+--boundary-bulk-upload
+Content-Disposition: form-data; name="files"; filename="cv2.pdf"
+Content-Type: application/pdf
+
+< ./CVs/CURRICULUM VITAE (CV).pdf
+--boundary-bulk-upload
+Content-Disposition: form-data; name="jobId"
+
+{{JOB_ID}}
+--boundary-bulk-upload
+Content-Disposition: form-data; name="jobDescription"
+
+Senior Backend Engineer role focused on Node.js and MongoDB.
+--boundary-bulk-upload--
+
+### List All CVs (paginated)
+GET {{BASE_URL}}/api/docs?page=1&limit=10
+Authorization: Bearer {{TOKEN}}
+
+### List CVs by Job
+GET {{BASE_URL}}/api/docs?page=1&limit=10&jobId={{JOB_ID}}
+Authorization: Bearer {{TOKEN}}
+
+### List CVs – Full-text Search
+GET {{BASE_URL}}/api/docs?page=1&limit=10&q=Node.js
+Authorization: Bearer {{TOKEN}}
+
+### Get CV By ID
+# Response now includes talentProfile (basicInfo, skills, experience, education,
+# certifications, projects, availability, socialLinks) once analysis has run.
+GET {{BASE_URL}}/api/docs/{{DOC_ID}}
+Authorization: Bearer {{TOKEN}}
+
+### Trigger Single CV Analysis
+# Queues background AI analysis. Listen for analysis:started / analysis:done
+# via WebSocket. Response on analysis:done includes talentProfile extracted
+# from the resume per the Talent Profile Schema Specification.
+POST {{BASE_URL}}/api/docs/{{DOC_ID}}/analyze
+Authorization: Bearer {{TOKEN}}
+
+### Download Original CV File
+GET {{BASE_URL}}/api/docs/{{DOC_ID}}/download
+Authorization: Bearer {{TOKEN}}
+
+### Delete CV
+DELETE {{BASE_URL}}/api/docs/{{DOC_ID}}
+Authorization: Bearer {{TOKEN}}
+
+# ══════════════════════════════════════════════════════════
+#  AI SCREENING
+# ══════════════════════════════════════════════════════════
+
+### Bulk Analyze CVs for a Job
+# Runs AI screening on all CVs linked to the job.
+# Returns shortlist with per-candidate talentProfile (basicInfo, skills[],
+# experience[], education[], certifications[], projects[], availability,
+# socialLinks) alongside matchScore and scoreBreakdown.
+# Dedup check: returns cached result if same doc set + JD was already screened.
+POST {{BASE_URL}}/api/docs/analyze/bulk
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "jobId": "{{JOB_ID}}",
+  "topN": 10
+}
+
+### Screen a Job – Recommended Endpoint
+# Equivalent to bulk analyze but routed through the job.
+# topN is clamped to [1, 20]. Defaults to job.topNDefault if omitted.
+POST {{BASE_URL}}/api/jobs/{{JOB_ID}}/screen
+Authorization: Bearer {{TOKEN}}
+Content-Type: application/json
+
+{
+  "topN": 10
+}
+
+### Get All Shortlists for a Job
+GET {{BASE_URL}}/api/jobs/{{JOB_ID}}/shortlists
+Authorization: Bearer {{TOKEN}}
+
+### Get Shortlist By ID
+# Each shortlist entry includes: rank, candidateName, matchScore,
+# scoreBreakdown (skillsMatch/experience/education/roleRelevance/communication),
+# strengths, gaps, reasoning, recommendations, finalRecommendation,
+# and the full talentProfile per candidate.
+GET {{BASE_URL}}/api/docs/shortlists/{{SHORTLIST_ID}}
+Authorization: Bearer {{TOKEN}}
+
+
+
+
+
+#####
+curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent" \
+  -H "x-goog-api-key: AIzaSyD9GHmDxx5jPTBTO4-7kjcscXXCFnvL8hs" \
+  -H 'Content-Type: application/json' \
+  -X POST \
+  -d '{
+    "contents": [
+      {
+        "parts": [
+          {
+            "text": "Explain how AI works in a few words"
+          }
+        ]
+      }
+    ]
+  }'
